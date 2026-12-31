@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>La Brasa — Cocina de Autor</title>
+  <meta name="description" content="Así puede verse la página de tu restaurante: carta con precios, reseñas, ubicación y reservaciones que llegan a tu WhatsApp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="Pablo Dev" />
+  <meta property="og:url" content="https://pablohdzdev.github.io/la-brasa-restaurante/" />
+  <meta property="og:title" content="Página web para restaurante | Demo de Pablo Dev" />
+  <meta property="og:description" content="Así puede verse la página de tu restaurante: carta con precios, reseñas, ubicación y reservaciones que llegan a tu WhatsApp." />
+  <meta property="og:image" content="https://pablohdzdev.github.io/la-brasa-restaurante/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de la demo de página web para restaurante" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
@@ -31,6 +43,10 @@
       font-size: 16px;
       line-height: 1.6;
     }
+
+    /* ─── AVISO DE DEMO: quitar al usar esta página con un cliente ─── */
+    .demo-aviso { background: #0B1220; color: #fff; text-align: center; font-size: 0.85rem; line-height: 1.5; padding: 0.35rem 1rem; }
+    .demo-aviso a { display: inline-block; padding: 0.35rem 0.25rem; color: #22D3EE; font-weight: 700; text-underline-offset: 3px; }
 
     /* ───── NAV ───── */
     nav {
@@ -570,6 +586,9 @@
 </head>
 <body>
 
+  <!-- AVISO DE DEMO: quitar al usar esta página con un cliente -->
+  <p class="demo-aviso">Demo de Pablo Dev. <a href="https://wa.me/523328412707?text=Hola%20Pablo%2C%20vi%20la%20demo%20de%20La%20Brasa%20y%20quiero%20una%20p%C3%A1gina%20as%C3%AD%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer">Quiero una página así</a></p>
+
   <!-- NAV -->
   <nav>
     <a href="#" class="logo">La <span>Brasa</span></a>
@@ -827,7 +846,7 @@
           <textarea id="notas" name="notas" placeholder="Alergias, peticiones especiales, etc."></textarea>
         </div>
         <div class="form-group full">
-          <button type="submit" class="btn-reserva-submit">Confirmar reservación</button>
+          <button type="submit" class="btn-reserva-submit">Reservar por WhatsApp</button>
         </div>
       </form>
     </div>
@@ -861,10 +880,8 @@
       <div class="contacto-bloque">
         <h3><i data-lucide="phone"></i>Contacto</h3>
         <p>
-          <strong style="color:var(--warm-dark)">Teléfono</strong><br>
-          (33) 3615-0000<br><br>
-          <strong style="color:var(--warm-dark)">WhatsApp</strong><br>
-          (33) 1234-5678<br><br>
+          <strong style="color:var(--warm-dark)">Teléfono y WhatsApp</strong><br>
+          <a href="https://wa.me/523328412707?text=Hola%20Pablo%2C%20vi%20la%20demo%20de%20La%20Brasa%20y%20quiero%20una%20p%C3%A1gina%20as%C3%AD%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer" style="color:inherit">33 2841 2707</a><br><br>
           <strong style="color:var(--warm-dark)">Correo</strong><br>
           hola@labrasa.mx
         </p>
@@ -884,23 +901,42 @@
     </div>
   </footer>
 
+  <p class="demo-aviso">Demo creada por Pablo Dev. El restaurante, las reseñas y los datos son de ejemplo. <a href="https://wa.me/523328412707?text=Hola%20Pablo%2C%20vi%20la%20demo%20de%20La%20Brasa%20y%20quiero%20una%20p%C3%A1gina%20as%C3%AD%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer">WhatsApp 33 2841 2707</a></p>
+
   <script src="https://unpkg.com/lucide@1.52.0/dist/umd/lucide.min.js"></script>
   <script>
     // Iconos Lucide con el mismo grosor de línea en todo el sitio
     lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
 
+    // Abre WhatsApp con la reservación ya escrita.
+    // Con un cliente real: cambia el número y quita la última línea del mensaje.
+    const WHATSAPP = '523328412707';
+
     function handleReserva(e) {
       e.preventDefault();
-      const nombre = document.getElementById('nombre').value;
+      const campo = id => document.getElementById(id);
+      const valor = id => campo(id).value.trim();
+      const lineas = [
+        'Hola, quiero reservar una mesa.',
+        'Nombre: ' + valor('nombre'),
+        'Teléfono: ' + valor('telefono'),
+        'Fecha: ' + valor('fecha').split('-').reverse().join('/'),
+        'Hora: ' + campo('hora').selectedOptions[0].text,
+        'Mesa para: ' + valor('personas')
+      ];
+      if (valor('ocasion')) lineas.push('Ocasión: ' + valor('ocasion'));
+      if (valor('notas')) lineas.push('Notas: ' + valor('notas'));
+      lineas.push('(Prueba desde la demo de La Brasa)');
+      const url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lineas.join('\n'));
+      if (!window.open(url, '_blank')) window.location.href = url;
+
       const btn = e.target.querySelector('.btn-reserva-submit');
-      btn.textContent = '✓ ¡Reservación recibida, ' + nombre.split(' ')[0] + '!';
-      btn.style.background = '#2d6e2d';
+      const texto = btn.textContent;
+      btn.textContent = 'Abriendo WhatsApp…';
       btn.disabled = true;
       setTimeout(() => {
-        btn.textContent = 'Confirmar reservación';
-        btn.style.background = '';
+        btn.textContent = texto;
         btn.disabled = false;
-        e.target.reset();
       }, 4000);
     }
 
